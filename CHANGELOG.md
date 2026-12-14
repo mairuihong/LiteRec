@@ -10,6 +10,7 @@
 - `docs/` 里跟着同步的：01 的功能支持表把「帧率设置」「码率设置」从「不支持/硬编码」改成实际支持并写明默认值，保存设置的默认状态、02 的 `Config` 注释、04 的零残留说明、05 的默认帧率一并改口。
 - 文档整理一轮：`docs/README.md` 的版本号与入口行号对回当前源码，「247MB」类体积数字换成实测的 261MB（单 exe）/ 297MB（解压后），`sink.ts` 行数 62→64，`LiteRec-YYYYMMDD` 文件名统一成 `LR-YYYYMMDD`（历史上 `QR-` / `LiteRec-` 的记录保留并加了说明），README 命令行参数表补齐之前漏掉的 9 个 `--lr-*`（`--lr-auto-rect`、`--lr-auto-cross`、`--lr-mini`、`--lr-open-picker`、`--lr-shot-recording`、`--lr-shot-countdown`、`--lr-shot-adjust`、`--lr-shot-rect`、`--lr-shot-delay`），`scripts/bench/README.md` 的例子改成 `x.y.z` 占位。
 - 清掉无用文件：`build/` 下 5 张只由图标脚本顺手吐出的预览图（`tray-idle.png`、`tray-rec.png`、`tray-preview.png`、`tray-rec-preview.png`、`icon-preview.png`，运行时图标走 `src/main/tray-icon.ts` 的 base64，这些没人读）、两个 `*.tsbuildinfo`、恢复期留下的临时脚本。`scripts/make-icons.mjs` 仍会重新生成那 5 张图，需要看图时跑一次即可。
+- 文档口径再校一轮：删掉推测性、需要人来拍板的文字，只留实际实现——`02-技术架构` 里「三条路线的结论」表（路线 A/B/C 及成本）、「麦克风要是加回来改增益」整节、「若真要走多平台」的平台探测代码、「若真要做 Win7 版」的换栈方案、macOS 授权引导的实现处方，全部移除；`03-实现细节` 1.7 末段改成「不注入 DLL、独占全屏下控制条不入镜」这条已实现的边界。README 开头写明不录麦克风。
 - 产物 `release/LiteRec-0.7.2.exe` 273,353,216 字节（260.7MB）。比 0.7.1 的 258,874,368 大 14.5MB，原因是重装依赖后 Electron 从 33.x 变成 43.3.0，`LiteRec.exe` 本体变大，不是应用代码膨胀。
 
 ## 0.7.1
