@@ -166,6 +166,7 @@ ico 内 7 个尺寸（16/24/32/48/64/128/256）全部是 PNG 压缩条目，Wind
 | `--lr-shot-confirm=<文件>` | 把确认卡片截成 png（看 UI 用） |
 | `--lr-boot-trace` | 把启动各阶段的相对毫秒数写到 `%TEMP%\LiteRec-launcher\boot-trace.log` |
 | `--lr-keep-top` | 不录制也保持控制条置顶（测层级用） |
+| `--lr-ignore-lock` | 跳过单实例锁，允许同时开第二个实例（并行调试用；也可设环境变量 `LR_SKIP_LOCK=1`） |
 | `--lr-no-protect` | 关掉控制条与设置窗的「对捕获隐藏」（截图取证用，正常运行时不要开） |
 | `--lr-shot=<文件>` | 渲染一帧控制条存成 png（看 UI 用） |
 | `--lr-shot-settings=<文件>` | 渲染一帧设置页存成 png（看 UI 用） |
