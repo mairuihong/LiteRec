@@ -1,0 +1,192 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>bench content</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#10141c;cursor:none}
+  canvas{display:block}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<script>
+const { ipcRenderer } = require('electron')
+const q = new URLSearchParams(location.search)
+const mode = q.get('mode') || 'medium'
+const heavy = mode === 'heavy'
+const light = mode === 'light'
+const still = mode === 'still'
+
+const cv = document.getElementById('cv')
+const dpr = window.devicePixelRatio || 1
+const W = Math.round(window.innerWidth * dpr)
+const H = Math.round(window.innerHeight * dpr)
+cv.width = W
+cv.height = H
+cv.style.width = window.innerWidth + 'px'
+cv.style.height = window.innerHeight + 'px'
+const ctx = cv.getContext('2d', { alpha: false })
+
+// ---- static background (gradient + grid) ----
+const bg = document.createElement('canvas')
+bg.width = W
+bg.height = H
+{
+  const g = bg.getContext('2d')
+  const grd = g.createLinearGradient(0, 0, W, H)
+  grd.addColorStop(0, '#12161f')
+  grd.addColorStop(0.5, '#1b2130')
+  grd.addColorStop(1, '#262e40')
+  g.fillStyle = grd
+  g.fillRect(0, 0, W, H)
+  g.strokeStyle = 'rgba(255,255,255,0.055)'
+  g.lineWidth = 1
+  const step = Math.round(40 * dpr)
+  for (let x = 0; x < W; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke() }
+  for (let y = 0; y < H; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke() }
+}
+
+// ---- noise tiles (high entropy detail) ----
+const NOISE_W = Math.round(320 * dpr)
+const NOISE_H = Math.round(200 * dpr)
+const NOISE_N = 12
+const noise = []
+for (let k = 0; k < NOISE_N; k++) {
+  const nc = document.createElement('canvas')
+  nc.width = NOISE_W
+  nc.height = NOISE_H
+  const ng = nc.getContext('2d')
+  const img = ng.createImageData(NOISE_W, NOISE_H)
+  const d = img.data
+  let seed = 1234 + k * 977
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }
+  for (let i = 0; i < d.length; i += 4) {
+    const v = (rnd() * 255) | 0
+    d[i] = v
+    d[i + 1] = (v * 7) & 255
+    d[i + 2] = (v * 13) & 255
+    d[i + 3] = 255
+  }
+  ng.putImageData(img, 0, 0)
+  noise.push(nc)
+}
+
+const COLORS = ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0', '#9966ff', '#ff9f40', '#2ecc71', '#e74c3c']
+const LINES = [
+  'function renderFrame(t) {',
+  '  const s = scale(t, dpr);',
+  '  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);',
+  '  requestAnimationFrame(renderFrame);',
+  '}',
+  'export const bench = (mode) => mode === "medium"',
+  '  ? runMedium() : runHeavy();',
+  'class Sink { begin(dir) { this.fd = open(dir) } }',
+  'const bitrate = 8000000; // bits per second',
+  'if (!stream) return Promise.resolve({ bytes: 0 });',
+  'mp4.stts.push({ count, delta: 512 });',
+  'moov.mvhd.timescale = 1000;'
+]
+
+const t0 = performance.now()
+let frame = 0
+let lastReport = t0
+let winFrames = 0
+
+function draw() {
+  const t = (performance.now() - t0) / 1000
+  ctx.drawImage(bg, 0, 0)
+
+  if (still) {
+    ctx.fillStyle = 'rgba(220,228,240,0.95)'
+    ctx.font = 'bold ' + Math.round(40 * dpr) + 'px "Segoe UI", sans-serif'
+    ctx.fillText('STATIC FRAME - no motion', 60 * dpr, 60 * dpr)
+    frame++
+    winFrames++
+    const nowS = performance.now()
+    if (nowS - lastReport > 1000) {
+      ipcRenderer.send('bench-stats', { frames: frame, fps: Math.round((winFrames * 1000 / (nowS - lastReport)) * 10) / 10, elapsed: Math.round((nowS - t0) / 100) / 10, samples: [] })
+      winFrames = 0
+      lastReport = nowS
+    }
+    requestAnimationFrame(draw)
+    return
+  }
+  // scrolling code column
+  if (light) {
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold ' + Math.round(44 * dpr) + 'px "Segoe UI", sans-serif'
+    ctx.fillText(t.toFixed(2) + 's  #' + frame, 40 * dpr, 20 * dpr)
+    const dx = W * 0.5 + Math.cos(t * 0.9) * W * 0.3
+    const dy = H * 0.5 + Math.sin(t * 0.7) * H * 0.25
+    ctx.fillStyle = '#36a2eb'
+    ctx.beginPath()
+    ctx.arc(dx, dy, 6 * dpr, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'
+    ctx.font = Math.round(16 * dpr) + 'px "Segoe UI", sans-serif'
+    ctx.fillText('light mode: nearly static desktop', 40 * dpr, H - Math.round(60 * dpr))
+    frame++
+    winFrames++
+    const nowL = performance.now()
+    if (nowL - lastReport > 1000) {
+      ipcRenderer.send('bench-stats', { frames: frame, fps: Math.round((winFrames * 1000 / (nowL - lastReport)) * 10) / 10, elapsed: Math.round((nowL - t0) / 100) / 10, samples: [] })
+      winFrames = 0
+      lastReport = nowL
+    }
+    requestAnimationFrame(draw)
+    return
+  }
+  const speed = heavy ? 900 : 320
+  const rowH = Math.round(40 * dpr)
+  const off = (t * speed * dpr) % rowH
+  ctx.font = (Math.round(15 * dpr)) + 'px Consolas, monospace'
+  ctx.fillStyle = 'rgba(215,224,236,0.92)'
+  ctx.textBaseline = 'top'
+  const startIdx = Math.floor((t * speed * dpr) / rowH)
+  for (let i = -1; i < Math.ceil(H / rowH) + 1; i++) {
+    const y = i * rowH - off + Math.round(120 * dpr)
+    if (y < -rowH || y > H) continue
+    ctx.fillText(LINES[(startIdx + i + 1000 * LINES.length) % LINES.length], 60 * dpr, y)
+  }
+
+  // moving circles
+  const n = heavy ? 24 : 8
+  for (let i = 0; i < n; i++) {
+    const ph = i * 0.785
+    const ax = W / 2 + Math.sin(t * (1.1 + i * 0.17) + ph) * W * 0.36
+    const ay = H * 0.62 + Math.cos(t * (0.9 + i * 0.13) + ph) * H * 0.26
+    const rr = (26 + (i % 5) * 9) * dpr
+    ctx.fillStyle = COLORS[i % 8]
+    ctx.beginPath()
+    ctx.arc(ax, ay, rr, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // noise tile
+  const ni = Math.floor(t * 60) % NOISE_N
+  ctx.drawImage(noise[ni], W - NOISE_W - Math.round(40 * dpr), H - NOISE_H - Math.round(40 * dpr))
+
+  // clock
+  ctx.fillStyle = '#ffffff'
+  ctx.font = 'bold ' + Math.round(44 * dpr) + 'px "Segoe UI", sans-serif'
+  ctx.fillText(t.toFixed(2) + 's  #' + frame, 40 * dpr, 20 * dpr)
+  ctx.fillStyle = 'rgba(120,220,255,0.95)'
+  ctx.font = Math.round(20 * dpr) + 'px "Segoe UI", sans-serif'
+  ctx.fillText('mode=' + mode + '  ' + W + 'x' + H + '  frames=' + frame, 44 * dpr, 86 * dpr)
+
+  frame++
+  winFrames++
+  const now = performance.now()
+  if (now - lastReport > 1000) {
+    const fps = (winFrames * 1000) / (now - lastReport)
+    ipcRenderer.send('bench-stats', {
+      frames: frame,
+      fps: Math.round(fps * 10) / 10,
+      elapsed: Math.round((now - t0) / 100) / 10,
+      samples: []
+    })
+    winFrames = 0
+    lastReport = now
+  }
+  requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script>
+</body></html>

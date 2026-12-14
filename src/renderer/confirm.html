@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self';" />
+    <title>正在录制</title>
+    <link rel="stylesheet" href="./src/confirm.css" />
+  </head>
+  <body>
+    <div class="sheet">
+      <div class="head">
+        <span class="rec-dot"></span>
+        <div class="txt">
+          <h1>正在录制</h1>
+          <p class="lead">关闭不会保存这段视频。</p>
+        </div>
+      </div>
+      <p class="hint">要保存请先点停止，等控制条提示「已保存」再关闭。</p>
+      <div class="acts">
+        <button id="cancel" class="primary" type="button">继续录制</button>
+        <button id="discard" class="danger" type="button">丢弃并退出</button>
+      </div>
+    </div>
+    <script type="module" src="./src/confirm.ts"></script>
+  </body>
+</html>

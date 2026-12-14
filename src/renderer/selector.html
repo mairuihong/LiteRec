@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';" />
+    <title>选择录制区域</title>
+    <link rel="stylesheet" href="./src/selector.css" />
+  </head>
+  <body data-phase="idle">
+    <div class="mask"></div>
+    <div class="box" id="box">
+      <span class="size" id="size"></span>
+      <i class="corner nw" data-h="nw"></i>
+      <i class="corner ne" data-h="ne"></i>
+      <i class="corner sw" data-h="sw"></i>
+      <i class="corner se" data-h="se"></i>
+      <i class="edge n" data-h="n"></i>
+      <i class="edge e" data-h="e"></i>
+      <i class="edge s" data-h="s"></i>
+      <i class="edge w" data-h="w"></i>
+    </div>
+    <div class="hint" id="hint">
+      <span id="hint-text">拖动鼠标框选录制区域 · Esc 或右键取消</span>
+      <button id="go" class="go" type="button">开始录制</button>
+    </div>
+    <script type="module" src="./src/selector.ts"></script>
+  </body>
+</html>

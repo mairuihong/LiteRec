@@ -1,0 +1,17 @@
+node_modules/
+out/
+dist/
+*.log
+release/
+release2/
+.cache/
+.cache-bench/
+.npm-cache/
+.electron-cache/
+*.tsbuildinfo
+
+# make-icons.mjs 顺手吐的预览图，用不到可以不提交
+build/icon-preview.png
+build/tray-*.png
+*.tmp
+*.trace.txt

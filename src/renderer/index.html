@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src * blob:; img-src * data: blob:;" />
+    <title>轻录 LiteRec</title>
+    <link rel="stylesheet" href="./src/recorder.css" />
+  </head>
+  <body data-state="idle" data-mini="0">
+    <div class="bar">
+      <span class="dot" id="dot"></span>
+
+      <!-- 收起态：指示灯 + 一行信息 + 展开按钮 -->
+      <span class="mini-label" id="mini-label">Ctrl+Alt+R</span>
+      <button class="ico" id="btn-expand" title="展开">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+
+      <!-- 空闲 -->
+      <span class="hk" id="hk" data-when="idle" title="全屏热键">Ctrl+Alt+F</span>
+      <button class="btn primary" id="btn-full" data-when="idle" title="全屏录制（Ctrl+Alt+F）">全屏</button>
+      <button class="btn" id="btn-pick" data-when="idle" title="框选区域录制（Ctrl+Alt+R）">框选</button>
+      <button class="btn" id="btn-last" data-when="idle" disabled title="上次区域（Ctrl+Alt+B）">上次<em id="last-desc"></em></button>
+      <button class="btn" id="btn-dir" data-when="idle" title="打开保存目录">目录</button>
+      <button class="tool on" id="sys-idle" data-when="idle" title="录制系统声音">
+        <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M16 9l4 6M20 9l-4 6"/></svg>
+      </button>
+
+      <!-- 倒计时 -->
+      <span class="count" id="count" data-when="countdown">3</span>
+      <span class="hint" id="count-hint" data-when="countdown">秒后开始 · Esc 取消</span>
+
+      <!-- 录制中 -->
+      <span class="time" id="time" data-when="recording" title="已录制时长">00:00</span>
+      <span class="target" id="target" data-when="recording" title="正在录制的区域"></span>
+      <span class="meta" id="meta" data-when="recording"></span>
+      <span class="meter" data-when="recording"><i id="meter-fill"></i></span>
+      <span class="est" id="est" data-when="recording">0 MB</span>
+      <button class="tool on" id="sys-rec" data-when="recording" title="系统声音">
+        <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M16 9l4 6M20 9l-4 6"/></svg>
+      </button>
+      <button class="tool" id="pause" data-when="recording" title="暂停 / 继续（Ctrl+Alt+M）">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="tool danger" id="stop" data-when="recording" title="停止并保存（再按 Ctrl+Alt+R）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor" stroke="none"/></svg>
+      </button>
+
+      <!-- 写盘中 -->
+      <span class="spinner" data-when="saving"></span>
+      <span class="hint" data-when="saving">正在写入文件…</span>
+
+      <!-- 完成 -->
+      <span class="ok" data-when="done">&#10003;</span>
+      <span class="done-text" id="done-text" data-when="done">已保存</span>
+      <button class="btn" id="btn-again" data-when="done" title="回到待录状态">再录</button>
+      <button class="btn" id="btn-open" data-when="done" title="打开保存目录">目录</button>
+
+      <span class="sep"></span>
+      <button class="ico" id="btn-min" title="最小化到托盘">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="ico" id="btn-set" title="设置">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <button class="ico" id="btn-quit" title="退出">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script type="module" src="./src/recorder.ts"></script>
+  </body>
+</html>

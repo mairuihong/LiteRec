@@ -1,0 +1,33 @@
+appId: com.yg.literec
+productName: LiteRec
+directories:
+  output: release2
+  buildResources: build
+# 使用本地已就绪的 Electron dist，避免从 GitHub 下载 144MB
+# （本机 node_modules/electron/dist 是 43.3.0 完整发行版）
+electronDist: node_modules/electron/dist
+files:
+  - out/**/*
+  - package.json
+# 窗口图标（标题栏 + 任务栏）从这里取；asar 外放一份，运行时按实际路径读
+extraResources:
+  - from: build/icon.ico
+    to: icon.ico
+win:
+  icon: build/icon.ico
+  # 交付的 exe 是由 csc 单独编译的启动器，这里的 LiteRec.exe 只是内嵌载荷，
+  # 不需要签名、不需要改版本资源。关掉此项可免去 electron-builder 下载
+  # winCodeSign（5.6MB），那包里有 macOS 符号链接，普通权限解压会失败。
+  signAndEditExecutable: false
+  target:
+    - target: portable
+      arch: [x64]
+  # 便携版：electron-builder 会打成一个自解压 exe
+portable:
+  artifactName: LiteRec-${version}.exe
+  # 双击后解压到的临时目录前缀（每次启动都会解压，约 2-4 秒）
+  unpackDirName: LiteRec
+asar: true
+compression: store
+# 打包后精简 locales，省约 39MB
+afterPack: scripts/afterPack.cjs

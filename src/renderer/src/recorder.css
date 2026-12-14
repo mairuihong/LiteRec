@@ -1,0 +1,253 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; width: 100%; overflow: hidden; background: transparent; }
+body {
+  font: 12px/1.3 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  color: #e6e8eb;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- 状态条 ---- */
+.bar {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 5px 0 9px;
+  background: #14161a;
+  border: 1px solid #2a2f37;
+  border-radius: 11px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.42);
+  /* 整条可拖动，拖完主进程记录坐标 */
+  -webkit-app-region: drag;
+  overflow: hidden;
+}
+.bar button { -webkit-app-region: no-drag; }
+
+/* 只有当前状态那一组元素显示 */
+[data-when] { display: none; }
+body[data-state='idle'] [data-when~='idle'],
+body[data-state='countdown'] [data-when~='countdown'],
+body[data-state='recording'] [data-when~='recording'],
+body[data-state='saving'] [data-when~='saving'],
+body[data-state='done'] [data-when~='done'] {
+  display: flex;
+  align-items: center;
+}
+/* 电平条是块，覆盖上面的 flex 规则 */
+body[data-state='recording'] .meter { display: block; }
+
+/* ---- 收起态 ---- */
+.mini-label { display: none; font: 600 11px/1 'Consolas', monospace; color: #cfd6df; white-space: nowrap; }
+#btn-expand { display: none; }
+body[data-mini='1'] [data-when] { display: none !important; }
+body[data-mini='1'] .sep,
+body[data-mini='1'] #btn-min,
+body[data-mini='1'] #btn-set,
+body[data-mini='1'] #btn-quit { display: none !important; }
+body[data-mini='1'] .mini-label,
+body[data-mini='1'] #btn-expand { display: flex; }
+body[data-mini='1'] .bar { padding: 0 4px 0 10px; gap: 6px; border-radius: 10px; }
+
+.gap { flex: 1; min-width: 4px; }
+/* 右侧图标组永远贴右边缘，各状态不再各自放一个撑开用的 gap */
+.sep {
+  flex: 0 0 auto;
+  width: 1px; height: 15px;
+  background: #262b33;
+  margin: 0 1px 0 auto;
+}
+
+/* ---- 录制指示灯 ---- */
+.dot {
+  flex: 0 0 auto;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #f43b3b;
+  box-shadow: 0 0 0 0 rgba(244,59,59,.65);
+  animation: pulse 1.6s infinite;
+}
+body[data-state='idle'] .dot { background: #3f4655; animation: none; box-shadow: none; }
+body[data-state='countdown'] .dot { background: #f0a020; }
+body[data-state='saving'] .dot, body[data-state='done'] .dot { background: #2f9e63; animation: none; box-shadow: none; }
+.dot.paused { background: #f0a020 !important; animation: none !important; box-shadow: none !important; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(244,59,59,.6); }
+  70% { box-shadow: 0 0 0 6px rgba(244,59,59,0); }
+  100% { box-shadow: 0 0 0 0 rgba(244,59,59,0); }
+}
+
+
+/* ---- 录制目标（哪块屏 / 多大一块） ---- */
+.target {
+  flex: 0 0 auto;
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px/1 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  color: #a8bcd8;
+  background: #1a2230;
+  border: 1px solid #2b3648;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+
+/* ---- 空闲 ---- */
+.hk {
+  font: 9.5px/1 'Consolas', monospace;
+  color: #7f8996;
+  border: 1px solid #2c323c;
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.hk.bad { color: #f0a020; border-color: #4a3a1c; }
+
+/* ---- 倒计时 ---- */
+.count {
+  font: 600 19px/1 'Segoe UI', system-ui, sans-serif;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.count.pop { animation: pop .45s ease-out; }
+@keyframes pop {
+  0% { transform: scale(1.3); opacity: .35; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.hint { font-size: 11.5px; color: #8b94a0; }
+
+/* ---- 录制中 ---- */
+.time {
+  font: 600 14px/1 'Consolas', 'Segoe UI', monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .3px;
+  min-width: 42px;
+}
+.meta {
+  font: 10px/1 'Consolas', monospace; color: #6b7482;
+  max-width: 58px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.meter {
+  flex: 0 0 50px;
+  min-width: 50px;
+  height: 3px;
+  background: #20252d;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.meter i {
+  display: block; height: 100%; width: 100%;
+  transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, #2f9e63, #6fbf4a 70%, #f0a020 90%, #e53935);
+  transition: transform .06s linear;
+}
+.est { flex: 0 0 auto; font-size: 10px; color: #5d6673; font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; white-space: nowrap; }
+/* 声音 / 暂停 / 停止：统一 32×22 点击区 + 14px 图标；空闲与录制态尺寸完全一致，不再靠字符字形撑大小 */
+.tool {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #2c323c;
+  background: #1a1e25;
+  color: #d5dbe3;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: .14s;
+}
+.tool svg {
+  width: 14px; height: 14px;
+  display: block;
+  fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.tool:hover:not(:disabled) { background: #232833; border-color: #3b4453; }
+.tool.on { background: #14324d; border-color: #2f6ea5; color: #7fb6ff; }
+.tool.danger { background: #c62828; border-color: #c62828; color: #fff; }
+.tool.danger:hover { background: #e53935; border-color: #e53935; }
+/* .tool 自带 display:flex，会压过上面的 [data-when]{display:none}，这里补一条更具体的隐藏 */
+.tool[data-when] { display: none; }
+
+/* 换态图标：默认只显示当前状态那一个 */
+.tool .i-off, .tool .i-play, .tool.playing .i-pause { display: none; }
+.tool.muted .i-on { display: none; }
+.tool.muted .i-off { display: block; }
+.tool.playing .i-play { display: block; }
+
+/* ---- 按钮 ---- */
+.btn {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid #2c323c;
+  background: #1a1e25;
+  color: #d5dbe3;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+  transition: .14s;
+}
+.btn:hover:not(:disabled) { background: #232833; border-color: #3b4453; }
+.btn:disabled { opacity: .38; cursor: default; }
+.btn em { font-style: normal; color: #6b7482; font-size: 9px; margin-left: 2px; }
+.btn.primary { background: #1d4ed8; border-color: #2563eb; color: #fff; }
+.btn.primary:hover { background: #2563eb; border-color: #3b82f6; }
+.btn.danger { background: #c62828; border-color: #c62828; color: #fff; }
+.btn.danger:hover { background: #e53935; border-color: #e53935; }
+.btn.active { background: #14324d; border-color: #2f6ea5; color: #7fb6ff; }
+
+/* 右侧图标按钮：统一 20×20 点击区 + 统一 24 格图标、同一线宽，不再靠字符字形撑大小 */
+.ico {
+  flex: 0 0 auto;
+  width: 20px; height: 20px;
+  padding: 0;
+  border: none; background: transparent;
+  color: #6b7482; border-radius: 5px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.ico svg {
+  width: 14px; height: 14px;
+  display: block;
+  fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.ico:hover { background: #22262e; color: #cfd6df; }
+.ico:active { background: #2a2f38; color: #e6e8eb; }
+
+/* ---- 写盘 / 完成 ---- */
+.spinner {
+  flex: 0 0 auto;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #2c323c; border-top-color: #4f8cff;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ok { color: #2f9e63; font-size: 14px; font-weight: 700; flex: 0 0 auto; }
+.done-text {
+  font-size: 11px; color: #cfd6df;
+  max-width: 176px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---- toast ---- */
+.toast {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%) scale(.96);
+  z-index: 10;
+  background: rgba(35, 40, 51, .97); border: 1px solid #3b4453;
+  color: #d5dbe3; font-size: 11.5px;
+  padding: 5px 12px; border-radius: 8px;
+  opacity: 0; pointer-events: none;
+  transition: .18s;
+  white-space: nowrap; max-width: 88%;
+  overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(0,0,0,.5);
+}
+.toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }

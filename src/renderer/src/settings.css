@@ -1,0 +1,59 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font: 13px/1.5 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  background: #14161a; color: #e6e8eb;
+  user-select: none; overflow-y: auto;
+}
+main { padding: 20px 22px 0; max-width: 620px; }
+section { margin-bottom: 22px; }
+h2 {
+  font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: #6b7482;
+  margin-bottom: 10px; padding-bottom: 6px;
+  border-bottom: 1px solid #232830;
+}
+.row {
+  display: flex; align-items: center; gap: 14px;
+  min-height: 36px; padding: 5px 0;
+}
+.row > label { width: 130px; flex: 0 0 auto; color: #b7bfc9; font-size: 12.5px; }
+.field { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.field.grow { flex: 1; }
+.dim { color: #5d6673; font-size: 11.5px; }
+.val { color: #8b94a0; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 62px; }
+input[type='text'] {
+  flex: 1; min-width: 0;
+  height: 30px; padding: 0 10px;
+  background: #1a1e25; border: 1px solid #2c323c; border-radius: 7px;
+  color: #e6e8eb; font-size: 12px; outline: none;
+  font-family: 'Consolas', monospace;
+}
+input[type='text']:focus { border-color: #2f6ea5; }
+input[type='range'] { width: 160px; accent-color: #4f8cff; }
+input[type='checkbox'] { accent-color: #4f8cff; width: 15px; height: 15px; }
+select {
+  /* flex-shrink:0：不然下拉框会被右侧说明文字挤窄，「跟随鼠标所在屏」这种长选项直接显示不全 */
+  flex: 0 0 auto;
+  height: 30px; padding: 0 8px; min-width: 110px;
+  background: #1a1e25; border: 1px solid #2c323c; border-radius: 7px;
+  color: #e6e8eb; font-size: 12px; outline: none;
+}
+.btn {
+  height: 30px; padding: 0 12px;
+  background: #1a1e25; border: 1px solid #2c323c; border-radius: 7px;
+  color: #d5dbe3; font-size: 12px; cursor: pointer;
+  transition: .14s; white-space: nowrap;
+}
+.btn:hover { background: #232833; border-color: #3b4453; }
+.btn.primary { background: #1d4ed8; border-color: #2563eb; color: #fff; padding: 0 20px; }
+.btn.primary:hover { background: #2563eb; }
+footer {
+  position: sticky; bottom: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 0 18px; margin-top: 4px;
+  background: linear-gradient(to top, #14161a 70%, rgba(20,22,26,0));
+}
+.spacer { flex: 1; }
+.status { font-size: 11.5px; color: #2f9e63; }
+.status.err { color: #e53935; }

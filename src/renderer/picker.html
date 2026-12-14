@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self';" />
+    <title>选择录制屏幕</title>
+    <link rel="stylesheet" href="./src/picker.css" />
+  </head>
+  <body>
+    <div class="sheet">
+      <header class="head">
+        <div class="titles">
+          <h1>录哪一块屏幕？</h1>
+          <p>点一下直接开录　·　Esc 取消</p>
+        </div>
+        <button id="close" class="x" title="取消">×</button>
+      </header>
+      <div id="grid" class="grid"></div>
+      <footer class="foot">
+        <label class="chk"><input id="set-default" type="checkbox" /><span>设为默认，下次不再询问</span></label>
+        <button id="cancel" class="ghost">取消</button>
+      </footer>
+    </div>
+    <script type="module" src="./src/picker.ts"></script>
+  </body>
+</html>

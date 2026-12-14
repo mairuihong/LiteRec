@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self';" />
+    <title>轻录 LiteRec · 设置</title>
+    <link rel="stylesheet" href="./src/settings.css" />
+  </head>
+  <body>
+    <main>
+      <section>
+        <h2>输出</h2>
+        <div class="row">
+          <label>保存目录</label>
+          <div class="field grow">
+            <input id="dir" type="text" readonly placeholder="默认：视频\LiteRec" />
+            <button id="pick-dir" class="btn">选择</button>
+            <button id="open-dir" class="btn">打开</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>录完复制到剪贴板</label>
+          <div class="field"><input id="auto-copy" type="checkbox" /><span class="dim">可直接 Ctrl+V 粘贴到聊天窗口</span></div>
+        </div>
+        <div class="row">
+          <label>录完定位文件</label>
+          <div class="field"><input id="auto-reveal" type="checkbox" /><span class="dim">在资源管理器中选中</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>画质</h2>
+        <div class="row">
+          <label>帧率</label>
+          <div class="field">
+            <select id="fps">
+              <option value="24">24 fps</option>
+              <option value="30">30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label>码率</label>
+          <div class="field">
+            <input id="bitrate" type="range" min="2" max="30" step="1" />
+            <span id="bitrate-val" class="val">8 Mbps</span>
+          </div>
+        </div>
+        <div class="row">
+          <label>倒计时</label>
+          <div class="field">
+            <input id="countdown" type="range" min="0" max="5" step="1" />
+            <span id="countdown-val" class="val">2 秒</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>控制条</h2>
+        <div class="row">
+          <label>位置</label>
+          <div class="field">
+            <select id="bar-pos">
+              <option value="top-center">顶部居中</option>
+              <option value="bottom-center">底部居中</option>
+              <option value="top-left">左上角</option>
+              <option value="top-right">右上角</option>
+              <option value="bottom-left">左下角</option>
+              <option value="bottom-right">右下角</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label></label>
+          <div class="field"><span class="dim">选中立即生效；也可以直接用鼠标把控制条拖到任意位置</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>热键</h2>
+        <div class="row">
+          <label>全屏录制</label>
+          <div class="field grow"><input id="hk-full" type="text" readonly placeholder="点这里再按键" /><span id="st-full" class="dim"></span></div>
+        </div>
+        <div class="row">
+          <label>框选录制</label>
+          <div class="field grow"><input id="hk-pick" type="text" readonly placeholder="点这里再按键" /><span id="st-pick" class="dim"></span></div>
+        </div>
+        <div class="row">
+          <label>上次区域</label>
+          <div class="field grow"><input id="hk-last" type="text" readonly placeholder="点这里再按键" /><span id="st-last" class="dim"></span></div>
+        </div>
+        <div class="row">
+          <label>暂停 / 继续</label>
+          <div class="field grow"><input id="hk-pause" type="text" readonly placeholder="点这里再按键" /><span id="st-pause" class="dim"></span></div>
+        </div>
+        <div class="row">
+          <label>显示 / 隐藏控制条</label>
+          <div class="field grow"><input id="hk-bar" type="text" readonly placeholder="点这里再按键" /><span id="st-bar" class="dim"></span></div>
+        </div>
+        <div class="row">
+          <label></label>
+          <div class="field"><span class="dim">点输入框再按下组合键即可改（Esc 清空）。框选与全屏是开关：录制中再按一次就是停止，不需要单独的停止键。暂停只在录制期间生效，平时不占键。</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>操作</h2>
+        <div class="row">
+          <label>录制系统声音</label>
+          <div class="field"><input id="sys-audio" type="checkbox" /><span class="dim">Windows 环回采集，播放什么录什么；开始录制前设置</span></div>
+        </div>
+        <div class="row">
+          <label>框选后确认</label>
+          <div class="field"><input id="pick-confirm" type="checkbox" /><span class="dim">松开鼠标不立刻开录：先摆出四角可拖的选框，Enter 或点「开始录制」才开录</span></div>
+        </div>
+        <div class="row">
+          <label>默认录制方式</label>
+          <div class="field">
+            <select id="default-mode">
+              <option value="full">全屏录制</option>
+              <option value="pick">框选一块</option>
+            </select>
+            <span class="dim">托盘单击 / 双击、「上次」没有了的时候走这条；热键各管各的</span>
+          </div>
+        </div>
+        <div class="row">
+          <label>全屏录哪块屏</label>
+          <div class="field">
+            <select id="full-display">
+              <option value="ask">每次询问</option>
+              <option value="">跟随鼠标所在屏</option>
+            </select>
+            <span class="dim">选「每次询问」时，按全屏录制先弹出屏幕卡片；框选不受这里影响</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>设置文件</h2>
+        <div class="row">
+          <label>保存设置</label>
+          <div class="field"><input id="save-settings" type="checkbox" /><span class="dim">下次启动沿用；取消勾选就只在本次运行有效，退出即忘</span></div>
+        </div>
+        <div class="row">
+          <label></label>
+          <div class="field"><span id="cfg-path" class="dim"></span></div>
+        </div>
+      </section>
+
+      <section>
+        <p class="dim" style="margin:0;line-height:1.6">本窗口和录制控制条都已对屏幕捕获隐藏（Windows 10 2004+）：它们正常显示，但录出来的画面和截图里都不会出现。这也意味着你没法用截图工具把这个设置页拍下来。</p>
+      </section>
+
+      <footer>
+        <button id="reset" class="btn">恢复默认</button>
+        <span class="spacer"></span>
+        <span id="status" class="status"></span>
+        <button id="save" class="btn primary">保存</button>
+      </footer>
+    </main>
+    <script type="module" src="./src/settings.ts"></script>
+  </body>
+</html>

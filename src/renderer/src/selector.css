@@ -1,0 +1,94 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%; width: 100%;
+  overflow: hidden;
+  cursor: crosshair;
+  background: transparent;
+  user-select: none;
+}
+body[data-phase='adjust'] { cursor: default; }
+
+/* 只有 idle 用整屏遮罩；拖框/调整时靠 .box 的 box-shadow 挖洞，两层叠加会暗一倍 */
+.mask { position: fixed; inset: 0; background: rgba(10, 12, 16, 0.28); }
+body:not([data-phase='idle']) .mask { display: none; }
+
+.box {
+  position: fixed;
+  display: none;
+  border: 1px solid #4f8cff;
+  background: transparent;
+  box-shadow: 0 0 0 9999px rgba(10, 12, 16, 0.42);
+  pointer-events: none;
+}
+body[data-phase='adjust'] .box { pointer-events: auto; cursor: move; }
+
+.size {
+  position: absolute;
+  left: 28px; top: -27px;
+  background: #4f8cff;
+  color: #fff;
+  font: 11px/1 'Consolas', monospace;
+  padding: 5px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.box.below .size { top: auto; bottom: -27px; }
+
+/* 四个角：只留外侧两条边组成 L 形；::before 把命中区外扩，比肉眼看到的大 */
+.corner, .edge { display: none; }
+body[data-phase='adjust'] .corner,
+body[data-phase='adjust'] .edge { display: block; }
+
+/* 24×24 + 5px 描边：3px 只比 1px 的框线粗一点，亮壁纸上几乎看不出是「角」。
+   臂长 24、厚 5 才像一个括号；外角单独倒圆，内侧保持直角，贴住框的时候不会露出缺口。 */
+.corner {
+  position: absolute;
+  width: 24px; height: 24px;
+  border: 5px solid #4f8cff;
+  z-index: 2;
+  filter: drop-shadow(0 0 4px rgba(79, 140, 255, 0.9));
+}
+  .corner::before { content: ''; position: absolute; inset: -14px; }
+.corner.nw { border-top-left-radius: 5px; }
+.corner.ne { border-top-right-radius: 5px; }
+.corner.sw { border-bottom-left-radius: 5px; }
+.corner.se { border-bottom-right-radius: 5px; }
+.corner.nw { left: -1px; top: -1px; border-right: 0; border-bottom: 0; cursor: nwse-resize; }
+.corner.ne { right: -1px; top: -1px; border-left: 0; border-bottom: 0; cursor: nesw-resize; }
+.corner.sw { left: -1px; bottom: -1px; border-right: 0; border-top: 0; cursor: nesw-resize; }
+.corner.se { right: -1px; bottom: -1px; border-left: 0; border-top: 0; cursor: nwse-resize; }
+
+/* 四条边：完全透明的 8px 命中条，只靠 cursor 提示；位置由脚本按「露在本屏上的那一段」算，
+   且用的是 .box 的子元素坐标（相对框，不是相对窗口） */
+.edge { position: absolute; background: transparent; z-index: 1; }
+.edge.n, .edge.s { cursor: ns-resize; }
+.edge.w, .edge.e { cursor: ew-resize; }
+
+.hint {
+  position: fixed;
+  left: 50%; top: 28px;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(20, 22, 26, 0.9);
+  color: #cfd6df;
+  font: 13px/1 'Microsoft YaHei', system-ui, sans-serif;
+  padding: 10px 10px 10px 16px;
+  border-radius: 8px;
+  border: 1px solid #333a44;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.go {
+  display: none;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 6px;
+  background: #c62828;
+  color: #fff;
+  font: 12px/1 'Microsoft YaHei', system-ui, sans-serif;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.go:hover { background: #d43a3a; }
+body[data-phase='adjust'] .go { display: block; }

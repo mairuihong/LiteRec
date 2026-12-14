@@ -1,0 +1,19 @@
+{
+  "name": "literec",
+  "version": "0.7.2",
+  "description": "轻录 LiteRec · 免安装录屏工具",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder --win --config electron-builder.yml"
+  },
+  "devDependencies": {
+    "electron": "^43.3.0",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
