@@ -1,7 +1,19 @@
 # 更新日志
 
-轻录 LiteRec 使用「主.次.修订」三段版本号，条目按版本从新到旧排列，当前版本 0.7.4。
+轻录 LiteRec 使用「主.次.修订」三段版本号，条目按版本从新到旧排列，当前版本 0.7.5。
 每条写做了什么、解决了什么问题，能带上实测数字的就写在条目里。
+
+## 0.7.5
+
+- 收起态（迷你条）在倒计时与录制时间后显示当前录制目标：单屏 `屏N`、跨屏 `跨N屏`（如 `00:03 · 屏2`、`3 秒 · 屏2`、`00:03 · 跨2屏`），空闲/写盘/完成态不显示。实现：`src/main/index.ts` 的 `targetOf()` 返回值新增 `short` 字段，经 `rec:start` 的 `target.short` 传给 `src/renderer/src/recorder.ts` 的 `updateMiniLabel()`；`src/renderer/src/env.d.ts` 的 `StartPayload.target` 同步加可选 `short`。
+- 文档同步：`docs/01-功能与设计.md` 4.4 节改成实际尺寸 148×30（截图 296×72）与新的收起态文案；`docs/bar-mini.png` 换成带 `00:03 · 屏1` 的录制态截图；各文档版本号推进到 0.7.5。
+- 控制条右侧图标组新增「缩小为小条」按钮（`#btn-collapse`，minimize-2 样式 SVG），位于分隔线右侧第一位，点击调用 `window.api.setMini(true)` → `applyMini(true)`，与托盘菜单「收起控制条」效果一致；收起态下该按钮随分隔线/最小化/设置/退出一起隐藏（`body[data-mini='1']`）。为腾出位置，`src/main/index.ts` 的 `BAR_W` 由 416 改为 442、`BAR_W_REC` 由 496 改为 522（各 +26 DIP）。
+- 空闲控制条跟着「默认录制方式」切换：全屏档首位「全屏」主色 + 热键牌 `Ctrl+Alt+F`，框选档首位「框选」主色 + 热键牌 `Ctrl+Alt+R`（被占用时同样显示 `×`）；`src/renderer/src/recorder.ts` 的 `refreshConfig()` 按 `cfg.defaultMode` 重排两个按钮（`insertBefore`）、切换 `.primary`、更新热键牌与占用状态。`src/main/index.ts` 的 `config:set` 存盘后向控制条广播 `config:changed`，preload 新增 `onConfigChanged`，`recorder.ts` 监听后立刻重跑 `refreshConfig()`，无需重启。
+- 收起态空闲文案不再固定写 `Ctrl+Alt+F 开始`，改为跟随设置里的「默认录制方式」：全屏档显示 `全屏 · Ctrl+Alt+F`，框选档显示 `框选 · Ctrl+Alt+R`（`src/renderer/src/recorder.ts` 的 `updateMiniLabel()` 按 `cfg.defaultMode` 选模式并用 `hkText(mode)` 取热键）；`refreshConfig()` 末尾补调 `updateMiniLabel()`，设置保存后立即生效。
+- 截图刷新：`docs/bar-idle.png`（884×80）、`bar-recording.png` / `bar-full.png` / `bar-pick.png` / `bar-countdown.png`（1044×80）；`docs/01-功能与设计.md` 4.4 / 4.5 节的尺寸、图标说明与截图尺寸同步。
+- 默认帧率由 60fps 改回 30fps、默认码率由 8Mbps 改为 6Mbps：`src/main/config.ts` 与 `src/renderer/src/settings.ts` 的默认值、`src/renderer/src/recorder.ts` 的兜底值（`8_000_000`→`6_000_000`、`60`→`30`）、设置页码率初始文案与 `docs/01` / `docs/02` / `docs/05` 同步；已有配置文件里保存过的值不受影响（用户本机 `LiteRec.json` 已同步改为 fps 30 / bitrateMbps 6）。
+- 文档与源码行号重新对齐：`docs/01`、`docs/02`、`docs/04`、`docs/README.md` 中因 0.7.5 改动偏移的 `路径:行号` 全部按当前源码重算；修正 `docs/01` 第 6 节「设置默认落盘」的旧口径（0.7.2 起默认不写文件），补上 `docs/02` 中 `saveSettings` 默认值与跨屏插值说明。
+- 版本号推进到 0.7.5，产物重打包为 `release/LiteRec-0.7.5.exe`。
 
 ## 0.7.4
 

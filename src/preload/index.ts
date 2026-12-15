@@ -37,6 +37,8 @@ const api = {
   // 事件
   onStart: (cb: (payload: unknown) => void) => { ipcRenderer.on('rec:start', (_e, p) => cb(p)) },
   onFlash: (cb: (msg: string) => void) => { ipcRenderer.on('ui:flash', (_e, m) => cb(m)) },
+  // 设置保存后主进程广播，控制条据此刷新默认录制方式对应的按钮顺序 / 主色 / 热键牌
+  onConfigChanged: (cb: () => void) => { ipcRenderer.on('config:changed', () => cb()) },
   // 主进程要求停止（自动测试 / 托盘菜单 / 停止按钮）
   onStop: (cb: () => void) => { ipcRenderer.on('rec:stop', () => cb()) },
   // 主进程要求暂停或继续（pause 热键 / 托盘菜单）

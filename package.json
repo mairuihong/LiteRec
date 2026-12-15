@@ -1,6 +1,6 @@
 {
   "name": "literec",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "private": true,
   "description": "轻录 LiteRec · Windows 免安装录屏工具：单 exe 双击即用、零残留、直出 H.264+AAC 的 MP4",
   "author": "mairuihong",

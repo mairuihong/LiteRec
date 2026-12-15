@@ -45,6 +45,7 @@ body[data-state='recording'] .meter { display: block; }
 #btn-expand { display: none; }
 body[data-mini='1'] [data-when] { display: none !important; }
 body[data-mini='1'] .sep,
+body[data-mini='1'] #btn-collapse,
 body[data-mini='1'] #btn-min,
 body[data-mini='1'] #btn-set,
 body[data-mini='1'] #btn-quit { display: none !important; }

@@ -218,9 +218,10 @@ function setTrayRecording(on: boolean): void {
 /* ---------------- 窗口 ---------------- */
 
 /** 控制条尺寸：压到最小可读，尽量少挡画面 */
-const BAR_W = 416
+// 0.7.5 起右侧多一个「缩小为小条」按钮（20px + 5px gap），两档宽度各加 26px
+const BAR_W = 442
 // 录制态要多显示一句「正在录哪儿」，窗口按状态加宽，空闲时不留空白
-const BAR_W_REC = 496
+const BAR_W_REC = 522
 const BAR_H = 40
 /** 收起后只剩指示灯 + 时间 + 展开按钮 */
 const MINI_W = 148
@@ -707,7 +708,7 @@ function quickStart(): void {
  * 两个信息：哪块屏（编号与选屏卡片、托盘一致，都从 1 起）+ 录的是整屏还是多大一块。
  * 找不到那块屏（框选层没拿到 displayId、或者屏刚被拔）就退回主屏说法，不让控制条空着。
  */
-function targetOf(rect: Rect): { text: string; title: string } {
+function targetOf(rect: Rect): { text: string; title: string; short: string } {
   const all = screen.getAllDisplays()
   // 跨屏：控制条上说「跨 2 屏」，标题里逐片列出各自多大、多少缩放
   const pieces = rect.pieces && rect.pieces.length ? rect.pieces : []
@@ -716,7 +717,8 @@ function targetOf(rect: Rect): { text: string; title: string } {
     const per = pieces.map((p) => p.w + '×' + p.h + ' @' + Math.round(p.scale * 100) + '%').join(' + ')
     return {
       text: '跨 ' + pieces.length + ' 屏 · ' + rect.w + '×' + rect.h,
-      title: '跨屏框选 · 显示器 ' + nums + ' · ' + per
+      title: '跨屏框选 · 显示器 ' + nums + ' · ' + per,
+      short: '跨' + pieces.length + '屏'
     }
   }
   const found = rect.displayId === undefined ? undefined : all.find((d) => d.id === rect.displayId)
@@ -728,7 +730,7 @@ function targetOf(rect: Rect): { text: string; title: string } {
   const text = full ? '显示器 ' + n + ' · 全屏' : '显示器 ' + n + ' · ' + rect.w + '×' + rect.h
   const title = '显示器 ' + n + ' · ' + d.bounds.width + '×' + d.bounds.height + ' @' + pct + '%' +
     (full ? ' · 整屏' : ' · 区域 ' + rect.w + '×' + rect.h + ' @ (' + rect.x + ', ' + rect.y + ')')
-  return { text, title }
+  return { text, title, short: '屏' + n }
 }
 
 /** 读配置并叠上调试期的内存覆盖（不落盘） */
@@ -1080,6 +1082,8 @@ function registerIpc(): void {
     const p2: Partial<Config> = Object.assign({}, patch)
     if (Object.prototype.hasOwnProperty.call(patch, 'barPos')) p2.barCustom = null
     const next = saveConfig(p2)
+    // 控制条空闲态的热键牌 / 主按钮 / 收起态文案都要跟着默认录制方式走，存完立刻通知它刷新
+    if (recorderWin && !recorderWin.isDestroyed()) recorderWin.webContents.send('config:changed')
     // 热键改了要整体重注册：pause/stop 只在录制中挂，重注册时按当前 recording 决定
     if (patch.hotkey || patch.hotkeys) registerHotkeys()
     if (Object.prototype.hasOwnProperty.call(p2, 'barPos') || patch.barCustom) placeBar()

@@ -137,8 +137,8 @@ export interface Config {
 
 const DEFAULTS: Config = {
   outDir: '',
-  fps: 60,
-  bitrateMbps: 8,
+  fps: 30,
+  bitrateMbps: 6,
   countdownSec: 3,
   autoCopy: false,
   autoReveal: true,

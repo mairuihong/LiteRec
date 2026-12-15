@@ -10,7 +10,7 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 
 - 单文件约 261MB（解开后 297MB，退出时整个临时目录删掉）
 - 没有代码签名，首次运行会被 SmartScreen 拦一下：点「更多信息 → 仍要运行」
-- 校验：`Get-FileHash LiteRec-0.7.4.exe -Algorithm SHA256` 应为 `cef61b4c13ebea2392e7beea5b83ce6b00eb745b6bfba8f7e19f69e603b0f53a`
+- 校验：`Get-FileHash LiteRec-0.7.5.exe -Algorithm SHA256` 应为 `dc732bb706d6a1abd6c40ca451286661883050e399569e624ad35ff06b748d9c`
 
 ## 界面
 

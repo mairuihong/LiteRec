@@ -20,8 +20,8 @@ const elStatus = $('status') as unknown as HTMLElement
 
 const DEFAULTS = {
   outDir: '',
-  fps: 60,
-  bitrateMbps: 8,
+  fps: 30,
+  bitrateMbps: 6,
   countdownSec: 3,
   autoCopy: false,
   autoReveal: true,
@@ -83,8 +83,8 @@ function fill(c: AppConfig): void {
   elDir.value = c.outDir || ''
   elAutoCopy.checked = !!c.autoCopy
   elAutoReveal.checked = !!c.autoReveal
-elFps.value = String(c.fps || 60)
-  elBitrate.value = String(c.bitrateMbps || 8)
+elFps.value = String(c.fps || 30)
+  elBitrate.value = String(c.bitrateMbps || 6)
   elCountdown.value = String(c.countdownSec ?? 3)
   elSysAudio.checked = c.sysAudio !== false
   elPickConfirm.checked = c.pickConfirm !== false
@@ -109,8 +109,8 @@ function collect(): Partial<AppConfig> {
   for (const [name, inputId] of HK_FIELDS) hotkeys[name] = $(inputId).value.trim()
   return {
     outDir: elDir.value.trim(),
-  fps: Number(elFps.value) || 60,
-    bitrateMbps: Number(elBitrate.value) || 8,
+  fps: Number(elFps.value) || 30,
+    bitrateMbps: Number(elBitrate.value) || 6,
     countdownSec: Number(elCountdown.value) || 0,
     autoCopy: elAutoCopy.checked,
     autoReveal: elAutoReveal.checked,

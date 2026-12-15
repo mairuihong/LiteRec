@@ -69,7 +69,7 @@ export interface StartPayload {
   rect: Rect
   cfg: AppConfig
   /** 控制条上显示的「正在录哪儿」，由主进程按 rect 算好 */
-  target?: { text: string; title: string }
+  target?: { text: string; title: string; short?: string }
 }
 
 export interface DisplayInfo {
@@ -133,6 +133,7 @@ interface Api {
   recAbort: () => Promise<boolean>
   onStart: (cb: (payload: StartPayload) => void) => void
   onFlash: (cb: (msg: string) => void) => void
+  onConfigChanged: (cb: () => void) => void
   onStop: (cb: () => void) => void
   onTogglePause: (cb: () => void) => void
   onDiscard: (cb: () => void) => void

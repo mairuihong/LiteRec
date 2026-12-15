@@ -1,5 +1,5 @@
 # LiteRec 文档导航
-Windows 单平台、免安装、打开即用的录屏工具（Electron + electron-vite + TypeScript）。本页只做导航：哪篇文档解决什么问题、发版前要改哪几处、写作约定是什么。当前版本 **0.7.4**；产品说明在 [README.md](../README.md)，版本改动在 [CHANGELOG.md](../CHANGELOG.md)。
+Windows 单平台、免安装、打开即用的录屏工具（Electron + electron-vite + TypeScript）。本页只做导航：哪篇文档解决什么问题、发版前要改哪几处、写作约定是什么。当前版本 **0.7.5**；产品说明在 [README.md](../README.md)，版本改动在 [CHANGELOG.md](../CHANGELOG.md)。
 
 ## 1 按问题找章节
 
@@ -26,7 +26,7 @@ Windows 单平台、免安装、打开即用的录屏工具（Electron + electro
 
 ## 3 写作与引用约定
 - **版本号**：每篇文档开头写「当前版本 x.y.z」，只在发版时改；文中出现的版本号必须是「该行为从哪个版本开始」的意思，不要当成当前版本。
-- **代码引用**一律写成 `路径:行号`，例如 `src/renderer/src/recorder.ts:304`。行号只在文档标注的版本内有效：改了对应文件的代码，要么重算行号，要么在正文里改用符号名（`startCapture()`），别让读者按旧行号跳到一句无关的代码上。
+- **代码引用**一律写成 `路径:行号`，例如 `src/renderer/src/recorder.ts:323`。行号只在文档标注的版本内有效：改了对应文件的代码，要么重算行号，要么在正文里改用符号名（`startCapture()`），别让读者按旧行号跳到一句无关的代码上。
 - **数字必须带条件**：`471KB / 8s` 后面要写清楚分辨率、帧率、码率、机器；不带条件的数字当噪声看。
 - **「已知边界」写的是为什么做不到**，不是待办清单。做了的条目要删掉或改成实测记录，别留在边界里当旧账。
 - **截图**统一放 `docs/*.png`，正文用相对路径引用；每张图在哪一段旁边写明是用哪个 `--lr-shot-*` 参数拍的，方便重拍。
@@ -40,17 +40,17 @@ Windows 单平台、免安装、打开即用的录屏工具（Electron + electro
 6. 冒烟：`Start-Process release\LiteRec-x.y.z.exe -ArgumentList '--lr-auto-test=4'`，看输出目录有没有正常 mp4、设置文件里的值有没有被测试改动
 7. 清场：`.bench/`、`release2/`、`.cache/`、`*.tsbuildinfo` 都不进交付
 
-## 5 关键入口速查（0.7.4）
+## 5 关键入口速查（0.7.5）
 
 | 位置 | 作用 |
 | --- | --- |
-| `src/main/index.ts:653` | `setDisplayMediaRequestHandler`，把屏幕源与系统声一起交给渲染进程 |
-| `src/main/index.ts:978` | `requestQuit()`，录制中退出会先弹确认卡片 |
-| `src/main/index.ts:1093` | `selector:pick`，框选结果（含跨屏 pieces）回到主进程 |
-| `src/main/index.ts:1137` | `rec:chunk`，分片写盘的入口 |
-| `src/main/index.ts:1388` | `registerHotkeys()`，热键注册与「被占用」检测 |
-| `src/renderer/src/recorder.ts:304` | `startCapture()`，采集 + canvas 裁剪 + MediaRecorder 全在这一段 |
-| `src/renderer/src/recorder.ts:452` | `ondataavailable`，分片到达即转给主进程 |
+| `src/main/index.ts:654` | `setDisplayMediaRequestHandler`，把屏幕源与系统声一起交给渲染进程 |
+| `src/main/index.ts:980` | `requestQuit()`，录制中退出会先弹确认卡片 |
+| `src/main/index.ts:1097` | `selector:pick`，框选结果（含跨屏 pieces）回到主进程 |
+| `src/main/index.ts:1141` | `rec:chunk`，分片写盘的入口 |
+| `src/main/index.ts:1392` | `registerHotkeys()`，热键注册与「被占用」检测 |
+| `src/renderer/src/recorder.ts:323` | `startCapture()`，采集 + canvas 裁剪 + MediaRecorder 全在这一段 |
+| `src/renderer/src/recorder.ts:471` | `ondataavailable`，分片到达即转给主进程 |
 | `src/main/config.ts:167` | `cfgPath()`，设置文件落点 |
 
 模块全表与各自行数见 [02-技术架构.md](02-技术架构.md) 第 3 节。

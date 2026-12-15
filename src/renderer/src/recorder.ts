@@ -23,6 +23,7 @@ const elSysIdle = $('sys-idle') as HTMLButtonElement
 const elSysRec = $('sys-rec') as HTMLButtonElement
 const elMiniLabel = $('mini-label')
 const elBtnMin = $('btn-min')
+const elBtnCollapse = $('btn-collapse')
 const elBtnExpand = $('btn-expand')
 const elPause = $('pause') as HTMLButtonElement
 const elStop = $('stop') as HTMLButtonElement
@@ -54,12 +55,15 @@ let rafDraw = 0
 let timerTick: number | undefined
 let timerMeter: number | undefined
 
+/** 收起态显示的屏幕号（屏2 / 跨2屏），来自主进程随 rec:start 发来的 target.short */
+let miniTarget = ''
+
 let startedAt = 0
 let pausedAt = 0
 let pausedTotal = 0
 let sysOn = true
-let bitrateBps = 8_000_000
-let fpsNow = 60
+let bitrateBps = 6_000_000
+let fpsNow = 30
 
 /* ---------------- 通用 ---------------- */
 
@@ -108,23 +112,37 @@ function hkText(name: 'full' | 'pick' | 'last' | 'pause'): string {
 
 /** 收起态只剩一行文字，按当前状态换内容 */
 function updateMiniLabel(): void {
-  if (state === 'recording') elMiniLabel.textContent = elTime.textContent || '00:00'
-  else if (state === 'countdown') elMiniLabel.textContent = (elCount.textContent || '3') + ' 秒'
+  const where = miniTarget ? ' · ' + miniTarget : ''
+  if (state === 'recording') elMiniLabel.textContent = (elTime.textContent || '00:00') + where
+  else if (state === 'countdown') elMiniLabel.textContent = (elCount.textContent || '3') + ' 秒' + where
   else if (state === 'saving') elMiniLabel.textContent = '写入中'
   else if (state === 'done') elMiniLabel.textContent = '已保存'
-  else elMiniLabel.textContent = hkText('full') + ' 开始'
+  else {
+    // 空闲：显示配置里「默认录制方式」对应的那一档与其热键，而不是固定印全屏热键
+    const mode = cfg && cfg.defaultMode === 'pick' ? 'pick' : 'full'
+    elMiniLabel.textContent = (mode === 'pick' ? '框选' : '全屏') + ' · ' + hkText(mode)
+  }
 }
 
 /* ---------------- 配置 ---------------- */
 
 async function refreshConfig(): Promise<void> {
   cfg = await window.api.getConfig()
-  // 控制条第一个按钮是「全屏」，左边那枚热键牌跟着它走；框选的热键在按钮 title 里
-  const fullKey = hkText('full')
-  const fullOk = cfg.hotkeyStatus ? cfg.hotkeyStatus.full !== false : cfg.hotkeyOk !== false
-  elHk.textContent = fullOk ? fullKey : fullKey + '×'
-  elHk.title = fullOk ? '全屏热键 ' + fullKey : '全屏热键 ' + fullKey + ' 被其他程序占用'
-  elHk.classList.toggle('bad', !fullOk)
+  // 控制条跟着配置里的「默认录制方式」走：对应的按钮排第一并涂主色，左边热键牌印它自己的热键
+  const mode: 'full' | 'pick' = cfg.defaultMode === 'pick' ? 'pick' : 'full'
+  const modeKey = hkText(mode)
+  const modeOk = cfg.hotkeyStatus
+    ? cfg.hotkeyStatus[mode] !== false
+    : (mode === 'full' ? cfg.hotkeyOk !== false : true)
+  elHk.textContent = modeOk ? modeKey : modeKey + '×'
+  elHk.title = (mode === 'pick' ? '框选热键 ' : '全屏热键 ') + modeKey + (modeOk ? '' : ' 被其他程序占用')
+  elHk.classList.toggle('bad', !modeOk)
+  elBtnFull.classList.toggle('primary', mode === 'full')
+  elBtnPick.classList.toggle('primary', mode === 'pick')
+  const firstBtn = mode === 'pick' ? elBtnPick : elBtnFull
+  const secondBtn = mode === 'pick' ? elBtnFull : elBtnPick
+  const btnBar = elBtnFull.parentElement
+  if (btnBar) btnBar.insertBefore(firstBtn, secondBtn)
   elBtnPick.title = '框选区域录制（' + hkText('pick') + '），录制中再按一次即停止'
   elBtnFull.title = '全屏录制（' + hkText('full') + '），录制中再按一次即停止'
   elBtnLast.title = '上次区域（' + hkText('last') + '）'
@@ -137,6 +155,7 @@ async function refreshConfig(): Promise<void> {
     : ''
   sysOn = cfg.sysAudio !== false
   renderSys()
+  updateMiniLabel()
 }
 
 /* ---------------- 倒计时 ---------------- */
@@ -302,8 +321,8 @@ function dropStreams(list: MediaStream[]): void {
  * 不同（200% + 150%）时只有这样才不会一边清楚一边被拉伸。
  */
 async function startCapture(rect: Rect, c: AppConfig): Promise<void> {
-  fpsNow = c.fps || 60
-  bitrateBps = Math.max(1, c.bitrateMbps || 8) * 1_000_000
+  fpsNow = c.fps || 30
+  bitrateBps = Math.max(1, c.bitrateMbps || 6) * 1_000_000
 
   const pieces: Piece[] = rect.pieces && rect.pieces.length ? rect.pieces : []
   const multi = pieces.length > 1
@@ -594,6 +613,8 @@ elSysIdle.addEventListener('click', () => { void toggleSys() })
 elSysRec.addEventListener('click', () => { toast('系统声音要在开始录制前设置') })
 // 「–」= 最小化到托盘（窗口整个收起，托盘单击可恢复）
 elBtnMin.addEventListener('click', () => { void window.api.hide() })
+// 缩成 148×30 的小条：窗口仍在屏上、录制不中断，只留指示灯 + 状态文字 + 展开按钮
+elBtnCollapse.addEventListener('click', () => { void window.api.setMini(true) })
 elBtnExpand.addEventListener('click', () => { void window.api.setMini(false) })
 window.api.onMini((on) => {
   document.body.dataset.mini = on ? '1' : '0'
@@ -620,10 +641,12 @@ window.api.onStart((payload: StartPayload) => {
   if (payload.target) {
     elTarget.textContent = payload.target.text
     elTarget.title = payload.target.title
+    miniTarget = payload.target.short || ''
   }
   void startFlow(payload.rect, payload.cfg)
 })
 window.api.onFlash((msg: string) => { toast(msg) })
+window.api.onConfigChanged(() => { void refreshConfig() })
 window.api.onStop(() => { stopRecording() })
 // 确认卡片里选了「丢弃并退出」：主进程已删掉半截文件，这里只停采集，绝不能再发 rec:end
 window.api.onDiscard(() => {
