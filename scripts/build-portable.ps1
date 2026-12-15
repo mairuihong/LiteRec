@@ -1,12 +1,21 @@
 ﻿# 一键打包：构建前端 → electron-builder 出 win-unpacked → 造 payload → csc 编出单文件 exe
-# 用法: powershell -ExecutionPolicy Bypass -File scripts\build-portable.ps1 -Version 0.7.2
+# 用法: powershell -ExecutionPolicy Bypass -File scripts\build-portable.ps1 [-Version x.y.z]
+#       不给 -Version 就用 package.json 里的 version（版本号只在这一处定义）
 #       -Lean:$false 出小体积版（124MB，解压慢 1.4 秒）
 param(
-  [string]$Version = '0.7.2',
+  [string]$Version = '',
   # $true: LiteRec.exe 不压缩存进 zip，解压 0.4s，单文件约 261MB
   # $false: 全量 deflate，单文件约 124MB，解压约 1.9s
   [bool]$Lean = $true
 )
+
+# 版本号单一来源：没显式传 -Version 就取 package.json，避免两处手工对齐
+if ([string]::IsNullOrWhiteSpace($Version)) {
+  $pkg = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+  $Version = $pkg.version
+  if ([string]::IsNullOrWhiteSpace($Version)) { throw 'package.json 里没有 version，请显式传 -Version' }
+}
+Write-Host ('版本: ' + $Version)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot

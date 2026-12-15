@@ -1,8 +1,27 @@
 # 更新日志
 
-轻录 LiteRec 使用「主.次.修订」三段版本号，条目按版本从新到旧排列，当前版本 0.7.2。
+轻录 LiteRec 使用「主.次.修订」三段版本号，条目按版本从新到旧排列，当前版本 0.7.4。
 每条写做了什么、解决了什么问题，能带上实测数字的就写在条目里。
 
+## 0.7.4
+
+- 录像文件名前缀由 `LR-` 改回 `LiteRec-`（`LiteRec-yyyyMMdd-HHmmss.mp4`）。`LR-` 是 0.7.2 为了跟旧前缀 `QR-` 对齐而改的缩写，但导到网盘、剪辑软件里时 `LR-` 看不出是谁录的；`LiteRec-` 与软件名一致，一眼认得出。改动只在 `src/main/sink.ts` 的 `beginSink()` 一处，程序不读文件名，已有 `LR-` / `QR-` 旧文件不受影响。
+- 文档同步：`docs/01-功能与设计.md`、`docs/02-技术架构.md`、`docs/04-零残留与打包.md` 里的文件名格式改为 `LiteRec-YYYYMMDD-HHmmss.mp4`（01 的实测表保留当年 `QR-` 原样文件名，并补上「0.7.4 起定回 `LiteRec-`」的沿革），`docs/01-功能与设计.md:207` 的说明一并更新。
+- 版本号推进到 0.7.4，产物重打包为 `release/LiteRec-0.7.4.exe`。
+
+## 0.7.3
+
+本版不含功能改动，运行时行为与 0.7.2 完全一致；改动集中在仓库工程化与文档。
+
+- 补 `LICENSE`（MIT），GitHub 侧不再是「No license」；`.gitattributes` 统一行尾——`*.ps1` / `*.cmd` 强制 CRLF（PowerShell 5.1 与 cmd 的解析习惯），源码与 md 走 LF，png/ico/exe/mp4/zip 标 `binary`，`git add` 不再刷一屏 CRLF 警告。
+- 加 CI：`.github/workflows/ci.yml` 在 windows-latest 上跑 `npm ci` → `npm run typecheck` → `npm run build`，只验类型与构建，不打包（打包依赖本机的 `node_modules/electron/dist` 与签名工具，产物 261MB 也不适合进 Actions）。
+- 版本号收敛成单一来源：`scripts/build-portable.ps1` 不再硬编码 `$Version`，改为默认读 `package.json` 的 `version`（`-Version x.y.z` 仍可临时覆盖），打包日志第一行回显实际使用的版本。以前要同步改 package.json / ps1 / README / CHANGELOG 四处，漏一处就打出版本串错的 exe。
+- `package.json` 补元数据与脚本：`author`、`license: MIT`、`repository` / `homepage` / `bugs`、`keywords`、`engines.node >= 20`、`private: true`；新增 `npm run typecheck`（两条 `tsc -p --noEmit` 串联）与 `npm run package`（直接调打包脚本）。
+- `README.md` 重做可读性：新增「下载」（Releases 直链、261MB、SmartScreen 提示、SHA-256 校验行）与「界面」两节（空闲态 / 录制态 / 框选调整态 / 选屏卡片四张图）；「开发」从两行命令扩成 `npm ci` → `npm run dev` → `npm run typecheck` → `npm run build` 的可照做序列，写明 `electron-builder` 需要的 `csc` 路径来源；打包段说清 `release/` 是交付目录、`release2/` 只是 `npm run dist` 的中间产物。
+- 文档精简一轮（不含删内容）：`docs/` 五篇 140KB → 127KB，行数 740/382/233/340/260 → 470/290/165/250/200，`docs/README.md` 68 → 58 行。删掉重复论证与推测性段落，标题、表格、实测数字（120ms 交替重申 90% 可见率、跨屏 `Math.min` 出 900×630 等）、复现命令块全部保留；9 个 md 的本地链接与锚点用脚本校验 51 条全通。
+- `docs/README.md` 的「发版前清单」跟着改：第 1 条变成「只改 `package.json` 的 version」，打包命令不再传 `-Version`，篇幅列与入口行号对回本次源码。
+- 产物按 0.7.3 重打包：`release/LiteRec-0.7.3.exe` 273,353,216 字节（260.7MB），SHA-256 `7700454ede3cc0f39df847fc0cdd0928adf71791da6cef3fc503db574828cbac`。体积与 0.7.2 相同，差异只有内部的版本串。
+- 未纳入本轮：ESLint 与单元测试。`src/main/mp4remux.ts` 的 box 重写逻辑纯函数化程度够，适合先补 `node:test`，下个版本再做。
 ## 0.7.2
 
 - 四个默认值按使用习惯调整：**录完复制到剪贴板**由开改关（多数场合要的是文件本身，剪贴板里塞一份大文件反而碍事）；**帧率**由 30fps 改 60fps（`fps` 默认值与 `settings.ts` / `recorder.ts` 的兜底值一起改，否则设置页读不到 fps 时仍会回落到 30）；**保存设置**由开改关——默认一次都不写配置文件，退出即忘，要跨次记住就自己去设置页勾上。

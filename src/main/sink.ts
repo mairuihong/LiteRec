@@ -17,8 +17,8 @@ export function isSinkOpen(): boolean {
 export function beginSink(dir: string, ext: string): string {
   abortSink()
   const d = new Date()
-  // 文件名前缀固定 LR-（录屏 = LR）；早于 0.3.3 的版本用的是 QR-
-  const name = 'LR-' +
+  // 文件名前缀固定 LiteRec-（0.7.4 起）；更早依次用过 QR-（<0.3.3）、LiteRec-（0.3.3–0.7.1）、LR-（0.7.2–0.7.3）
+  const name = 'LiteRec-' +
     d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' +
     pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '.' + ext
   const file = join(dir, name)

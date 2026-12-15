@@ -4,6 +4,24 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 
 单个 exe 双击就能用，不需要安装、不写注册表、不装服务。**退出后在硬盘上只留你录的视频，和一个可以关掉的设置文件。**
 
+## 下载
+
+到 [Releases](https://github.com/mairuihong/LiteRec/releases/latest) 下 `LiteRec-<版本>.exe`，双击即用，不需要安装。
+
+- 单文件约 261MB（解开后 297MB，退出时整个临时目录删掉）
+- 没有代码签名，首次运行会被 SmartScreen 拦一下：点「更多信息 → 仍要运行」
+- 校验：`Get-FileHash LiteRec-0.7.4.exe -Algorithm SHA256` 应为 `cef61b4c13ebea2392e7beea5b83ce6b00eb745b6bfba8f7e19f69e603b0f53a`
+
+## 界面
+
+| 空闲 | 录制中 |
+| --- | --- |
+| ![控制条空闲态](docs/bar-idle.png) | ![录制中](docs/bar-recording.png) |
+
+| 框选（四角可拖，可跨屏） | 多屏时选哪块录 |
+| --- | --- |
+| ![框选调整态](docs/select-adjust.png) | ![选屏卡片](docs/picker.png) |
+
 ## 系统要求
 
 **Windows 10 2004（Build 19041）或更新版本，64 位。** Windows 11 全部版本可用。
@@ -12,7 +30,7 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 - **Windows 10 早期版本（Build < 19041）能跑，但半残。** 录制时控制条会以黑块形式出现在画面里——它依赖的 `WDA_EXCLUDEFROMCAPTURE` 是 2004 才有的系统能力。启动时会提示一次。
 - 目标机不需要装 Node、VC++ 运行库、浏览器。启动器需要 .NET Framework 4.5+，Windows 8 起系统自带，Windows 10/11 全部自带。
 
- 为什么不支持 Win7、要支持得付什么代价：见 [docs/02-技术架构.md](docs/02-技术架构.md#6-平台支持)。
+为什么不支持 Win7、要支持得付什么代价：见 [docs/02-技术架构.md](docs/02-技术架构.md#6-平台支持)。
 
 ## 热键
 
@@ -34,7 +52,7 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 
 录制开始后控制条会多写一句**正在录哪儿**：`显示器 1 · 全屏`、`显示器 2 · 800×600`。鼠标停上去能看到物理分辨率、缩放比和区域左上角坐标。录制态的控制条会自动加宽一点，停下就收回。
 
- 全屏游戏里用进度条：见 [docs/03-实现细节.md](docs/03-实现细节.md#1-全屏游戏里控制条保持可见)。
+全屏游戏里用进度条：见 [docs/03-实现细节.md](docs/03-实现细节.md#1-全屏游戏里控制条保持可见)。
 
 ## 录制中点了「×」会先问一句
 
@@ -49,7 +67,7 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 
 托盘菜单的「退出」走同一条判断：录制中一样先问。而注销、关机这类外部退出请求不会弹卡片，走的是`before-quit` 的兜底——先把录像保存完再退。
 
- 详见 [docs/03-实现细节.md](docs/03-实现细节.md#2-录制中退出保护)。
+详见 [docs/03-实现细节.md](docs/03-实现细节.md#2-录制中退出保护)。
 
 ## 多屏
 
@@ -61,7 +79,7 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 
 多屏时托盘菜单里也有一项**全屏录制显示器**（每次询问 / 跟随鼠标 / 固定某块屏），和设置页是同一个值。选定的屏被拔掉时自动退回「跟随鼠标」。
 
- 卡片长什么样、怎么记住选择：见 [docs/01-功能与设计.md](docs/01-功能与设计.md#52-选屏卡片)。
+卡片长什么样、怎么记住选择：见 [docs/01-功能与设计.md](docs/01-功能与设计.md#52-选屏卡片)。
 
 框选不受这个设置影响：永远是**你框的那一片屏幕**。框选层每块屏各铺一层，一块区域可以横跨两块屏 —— 从主屏拖到副屏，两块屏上都画同一个框，录下来是一段连着接缝的视频。坐标统一用整个桌面的 DIP，每片按各自屏幕的缩放比换算物理像素，两块屏缩放不同（200% + 150%）也不会一边清楚一边糊；输出分辨率取两片里小的那个缩放比，宁可整体略缩，也不把低分屏放大插值。
 
@@ -69,7 +87,7 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 
 录起来之后控制条上会写清楚这块屏 —— `显示器 2 · 全屏` / `显示器 2 · 400×300`，编号与卡片、托盘一致。
 
- 细节与实测数据：见 [docs/01-功能与设计.md](docs/01-功能与设计.md#5-多屏与选屏)。
+细节与实测数据：见 [docs/01-功能与设计.md](docs/01-功能与设计.md#5-多屏与选屏)。
 
 ## 「上次区域」是什么
 
@@ -83,13 +101,18 @@ Windows 单平台、免安装、打开即用的录屏工具。按 `Ctrl+Alt+F` �
 
 托盘里这一项会写明当前记忆的内容，比如 `上次区域（全屏 · 显示器 2）` 或 `上次区域（框选 800×600 · 显示器 1）`，选之前就知道会录哪儿。`Ctrl+Alt+B` 在录制中就是停止并保存（和另外两个开关键一致）。
 
-
 ## 开发
 
+需要 Node 20+ 和 Windows（渲染层的桌面采集走 Chromium，macOS / Linux 跑不起来）。
+
 ```bash
-npm install
-npm run dev
+npm ci             # 按 package-lock.json 装依赖
+npm run dev        # 开发态，热更新
+npm run typecheck  # node + web 两套 tsconfig 一起查
+npm run build      # 只编译，不打包
 ```
+
+打包成单文件 exe 额外要用 Windows 自带的 .NET Framework 编译器 `csc`（`C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`，Win10/11 自带），不用装 Visual Studio。
 
 ## 文档
 
@@ -105,14 +128,16 @@ npm run dev
 ## 打包成免安装 exe
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-portable.ps1 -Version 0.7.2
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-portable.ps1
 ```
 
-产物在 `release/LiteRec-0.7.2.exe`，约 261MB，单文件双击可用，双击到能用约 2.5 秒（这个 exe 第一次运行时多 1.5 秒左右，杀软要先整份扫一遍）。
+版本号从 `package.json` 读，不用再传 `-Version`（只在临时覆盖时才传）。产物在 `release/LiteRec-<版本>.exe`，约 261MB，双击可用，双击到能用约 2.5 秒（第一次多 1.5 秒，杀软要先整份扫一遍）。
+
+`npm run dist` 走的是 electron-builder 自己的 portable 目标，产物落在 `release2/`，只是中间产物；交付的那条 exe 由上面的脚本用 `csc` 编 launcher 并内嵌载荷，两者不是一回事。
 
 体积换速度：默认把 LiteRec.exe 以不压缩方式存进内嵌 payload，解压从 1.9 秒降到 0.45 秒，代价是单文件从 124MB 涨到 261MB。想要小体积就加 `-Lean:$false`，启动会慢 1.4 秒。
 
- 打包流程五步：electron-vite build → electron-builder --dir → 造 payload（可选 Store）→ 写版本号 → csc 编译 C# launcher 并内嵌 zip。启动耗时构成与优化取舍见 [docs/05-性能实测.md](docs/05-性能实测.md)。
+打包流程五步：electron-vite build → electron-builder --dir → 造 payload（可选 Store）→ 写版本号 → csc 编译 C# launcher 并内嵌 zip。启动耗时构成与优化取舍见 [docs/05-性能实测.md](docs/05-性能实测.md)。
 
 ## 它怎么做到"不留痕"
 
@@ -122,7 +147,7 @@ exe 是个自解压 launcher：启动时把内嵌的 297MB 运行环境释放到
 
 唯一的例外是设置文件，见下一节。
 
- 细节见 [docs/04-零残留与打包.md](docs/04-零残留与打包.md)。
+细节见 [docs/04-零残留与打包.md](docs/04-零残留与打包.md)。
 
 ## 设置文件
 

@@ -1,13 +1,23 @@
 {
   "name": "literec",
-  "version": "0.7.2",
-  "description": "轻录 LiteRec · 免安装录屏工具",
+  "version": "0.7.4",
+  "private": true,
+  "description": "轻录 LiteRec · Windows 免安装录屏工具：单 exe 双击即用、零残留、直出 H.264+AAC 的 MP4",
+  "author": "mairuihong",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/mairuihong/LiteRec.git" },
+  "homepage": "https://github.com/mairuihong/LiteRec#readme",
+  "bugs": { "url": "https://github.com/mairuihong/LiteRec/issues" },
+  "keywords": ["screen-recorder", "screen-capture", "windows", "portable", "mp4", "electron"],
+  "engines": { "node": ">=20" },
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "dist": "electron-vite build && electron-builder --win --config electron-builder.yml"
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "dist": "electron-vite build && electron-builder --win --config electron-builder.yml",
+    "package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1"
   },
   "devDependencies": {
     "electron": "^43.3.0",

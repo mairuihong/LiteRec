@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 类型检查（node + web 两套 tsconfig）
+        run: npm run typecheck
+
+      - name: 编译渲染层与主进程
+        run: npm run build
+
+      # 打包不放在这里：build-portable.ps1 依赖本机 node_modules/electron/dist
+      # 与 Windows 自带 csc，产物 273MB，不适合每次 push 都跑。

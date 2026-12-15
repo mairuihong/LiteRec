@@ -1,0 +1,11 @@
+# 统一换行：源码与文档一律 LF；Windows 脚本保持 CRLF（含 BOM，PowerShell 5.1 依赖它）
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制，不要做换行转换或文本 diff
+*.png binary
+*.ico binary
+*.exe binary
+*.mp4 binary
+*.zip binary
